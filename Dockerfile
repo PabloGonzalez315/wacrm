@@ -5,6 +5,10 @@
 # ---------------------------------------------------------------
 FROM node:20-alpine AS deps
 WORKDIR /app
+# package-lock.json is generated with npm 11, which resolves the dependency
+# tree differently than the npm 10 bundled with node:20-alpine — `npm ci`
+# rejects the lock file as out of sync under npm 10.
+RUN npm i -g npm@11
 COPY package.json package-lock.json ./
 RUN npm ci
 
