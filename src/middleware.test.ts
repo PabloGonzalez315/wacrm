@@ -110,4 +110,27 @@ describe("middleware — refreshed auth cookies survive redirects", () => {
     expect(res.headers.get("location")).toBeNull();
     expect(res.cookies.get(ROTATED.name)?.value).toBe(ROTATED.value);
   });
+
+  it.each([null, { id: "user-1" }])(
+    "allows password reset for auth state %s",
+    async (user) => {
+      mockUser = user;
+
+      const res = await middleware(
+        new NextRequest("https://app.test/reset-password"),
+      );
+
+      expect(res.headers.get("location")).toBeNull();
+    },
+  );
+
+  it("allows the auth callback without a session", async () => {
+    mockUser = null;
+
+    const res = await middleware(
+      new NextRequest("https://app.test/auth/callback?code=pkce-code"),
+    );
+
+    expect(res.headers.get("location")).toBeNull();
+  });
 });

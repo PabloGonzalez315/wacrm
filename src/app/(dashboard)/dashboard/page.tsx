@@ -35,6 +35,7 @@ import { ResponseTimeChart } from '@/components/dashboard/response-time-chart'
 import { ActivityFeed } from '@/components/dashboard/activity-feed'
 
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 
 type RangeDays = 7 | 30 | 90
 
@@ -63,6 +64,15 @@ export default function DashboardPage() {
 
   const [activity, setActivity] = useState<ActivityItem[] | null>(null)
   const [activityLoading, setActivityLoading] = useState(true)
+
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('password-updated') === '1') {
+      toast.success('La contraseña se actualizó correctamente.')
+      url.searchParams.delete('password-updated')
+      window.history.replaceState({}, '', url)
+    }
+  }, [])
 
   const loadAll = useCallback(() => {
     const db = createClient()
