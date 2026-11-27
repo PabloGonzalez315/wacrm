@@ -1,61 +1,106 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { NextRequest } from 'next/server'
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// The server client wraps `next/headers`, which has no request scope
+// under vitest — stub the whole module and script the two exchange
+// methods the route can call.
 const mocks = vi.hoisted(() => ({
   exchangeCodeForSession: vi.fn(),
   verifyOtp: vi.fn(),
-}))
+  createClient: vi.fn(),
+}));
 
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({
+  createClient: mocks.createClient,
+}));
+
+import { GET } from './route';
+
+function request(query: string): Request {
+  return new Request(`http://localhost:3000/auth/callback?${query}`);
+}
+
+beforeEach(() => {
+  mocks.exchangeCodeForSession.mockResolvedValue({ error: null });
+  mocks.verifyOtp.mockResolvedValue({ error: null });
+  mocks.createClient.mockResolvedValue({
     auth: {
       exchangeCodeForSession: mocks.exchangeCodeForSession,
       verifyOtp: mocks.verifyOtp,
     },
-  }),
-}))
+  });
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+});
 
-import { GET } from './route'
+describe('GET /auth/callback', () => {
+  it('exchanges a PKCE code and redirects to the validated next path', async () => {
+    const res = await GET(request('code=pkce-123&next=%2Freset-password'));
 
-beforeEach(() => {
-  mocks.exchangeCodeForSession.mockReset().mockResolvedValue({ error: null })
-  mocks.verifyOtp.mockReset().mockResolvedValue({ error: null })
-})
+    expect(mocks.exchangeCodeForSession).toHaveBeenCalledWith('pkce-123');
+    expect(mocks.verifyOtp).not.toHaveBeenCalled();
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe('/reset-password');
+  });
 
-describe('auth callback', () => {
-  it('exchanges a PKCE code and redirects to a safe relative destination', async () => {
-    const response = await GET(
-      new NextRequest('https://crm.test/auth/callback?code=pkce-code&next=/reset-password'),
-    )
+  it('verifies a token_hash link through verifyOtp', async () => {
+    const res = await GET(
+      request('token_hash=th-1&type=recovery&next=%2Freset-password'),
+    );
 
-    expect(mocks.exchangeCodeForSession).toHaveBeenCalledWith('pkce-code')
-    expect(response.headers.get('location')).toBe('https://crm.test/reset-password')
-  })
+    expect(mocks.verifyOtp).toHaveBeenCalledWith({
+      type: 'recovery',
+      token_hash: 'th-1',
+    });
+    expect(mocks.exchangeCodeForSession).not.toHaveBeenCalled();
+    expect(res.headers.get('location')).toBe('/reset-password');
+  });
 
-  it('verifies token_hash links and redirects to the requested path', async () => {
-    const response = await GET(
-      new NextRequest('https://crm.test/auth/callback?token_hash=hash&type=recovery&next=/reset-password'),
-    )
+  it('defaults next to /dashboard when absent', async () => {
+    const res = await GET(request('code=abc'));
+    expect(res.headers.get('location')).toBe('/dashboard');
+  });
 
-    expect(mocks.verifyOtp).toHaveBeenCalledWith({ token_hash: 'hash', type: 'recovery' })
-    expect(response.headers.get('location')).toBe('https://crm.test/reset-password')
-  })
+  // `next` is attacker-controllable query input: the callback has just
+  // minted a session and must not hand the browser to another origin.
+  it('refuses an off-origin next and falls back to /dashboard', async () => {
+    for (const next of ['//evil.example', 'https://evil.example', '/\\x']) {
+      const res = await GET(request(`code=abc&next=${encodeURIComponent(next)}`));
+      expect(res.headers.get('location')).toBe('/dashboard');
+    }
+  });
 
-  it.each(['https://attacker.test', '//attacker.test/path'])('rejects unsafe next value %s', async (next) => {
-    const response = await GET(
-      new NextRequest(`https://crm.test/auth/callback?code=pkce-code&next=${encodeURIComponent(next)}`),
-    )
+  it('sends a failed exchange to /login with a reason, not a 404 or a raw error', async () => {
+    mocks.exchangeCodeForSession.mockResolvedValue({
+      error: { message: 'PKCE code verifier not found' },
+    });
 
-    expect(response.headers.get('location')).toBe('https://crm.test/')
-  })
+    const res = await GET(request('code=stale&next=%2Freset-password'));
 
-  it('redirects failed callbacks to login with an error query', async () => {
-    mocks.exchangeCodeForSession.mockResolvedValue({ error: new Error('invalid code') })
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe('/login?error=link_invalid');
+    expect(console.warn).toHaveBeenCalled();
+  });
 
-    const response = await GET(
-      new NextRequest('https://crm.test/auth/callback?code=bad-code'),
-    )
+  it('reports a link Supabase already rejected as expired, without touching the client', async () => {
+    const res = await GET(
+      request(
+        'error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired',
+      ),
+    );
 
-    expect(response.headers.get('location')).toBe('https://crm.test/login?error=auth_callback_failed')
-  })
-})
+    expect(mocks.createClient).not.toHaveBeenCalled();
+    expect(res.headers.get('location')).toBe('/login?error=link_expired');
+  });
+
+  it('treats a bare visit with no credential as an invalid link', async () => {
+    const res = await GET(request('next=%2Fdashboard'));
+
+    expect(mocks.createClient).not.toHaveBeenCalled();
+    expect(res.headers.get('location')).toBe('/login?error=link_invalid');
+  });
+
+  it('emits a relative Location so the redirect works behind a reverse proxy', async () => {
+    const res = await GET(request('code=abc&next=%2Fjoin%2Ftoken-1'));
+    expect(res.headers.get('location')).toBe('/join/token-1');
+    expect(res.headers.get('cache-control')).toBe('no-store');
+  });
+});
