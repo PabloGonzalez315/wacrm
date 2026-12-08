@@ -37,9 +37,7 @@ const metadata: Metadata = {
     index: false,
     follow: false,
   },
-  icons: {
-    icon: [{ url: "/icon" }],
-  },
+
   formatDetection: {
     email: false,
     address: false,
@@ -48,7 +46,10 @@ const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#020617",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#131922" },
+    { media: "(prefers-color-scheme: light)", color: "#F4F0E7" },
+  ],
   colorScheme: "dark light",
 };
 

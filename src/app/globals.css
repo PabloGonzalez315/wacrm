@@ -159,31 +159,50 @@ html[data-mode="light"] {
 
 /* ---- ACCENT: primary color ---- */
 
-:root,
-html[data-theme="axuon"] {
-  --primary: #01dafe;
-  --primary-foreground: #001b2b;
-  --primary-hover: #42e4ff;
-  --primary-soft: rgb(1 218 254 / 0.12);
-  --primary-soft-2: rgb(1 218 254 / 0.2);
-  --ring: #01dafe;
-  --chart-1: #01dafe;
-  --sidebar-primary: #01dafe;
-  --sidebar-primary-foreground: #001b2b;
-  --sidebar-ring: #01dafe;
+html:not([data-mode="light"]) .axuon-wordmark-light,
+html[data-mode="light"] .axuon-wordmark-dark {
+  display: none;
 }
 
+:root,
+html[data-theme="axuon"] {
+  --axuon-ink: #131922;
+  --axuon-paper: #F4F0E7;
+  --axuon-orange: #F05A36;
+  --primary: var(--axuon-orange);
+  --primary-foreground: var(--axuon-ink);
+  --primary-hover: #FA795A;
+  --primary-soft: rgb(240 90 54 / 0.12);
+  --primary-soft-2: rgb(240 90 54 / 0.2);
+  --ring: var(--primary);
+  --chart-1: var(--axuon-orange);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-ring: var(--primary);
+  --foreground: var(--axuon-paper);
+  --card-foreground: var(--axuon-paper);
+  --popover-foreground: var(--axuon-paper);
+  --sidebar-foreground: var(--axuon-paper);
+}
+
+html[data-theme="axuon"]:not([data-mode="light"]) {
+  --background: var(--axuon-ink);
+  --card: #1B222D;
+  --popover: var(--card);
+  --sidebar: var(--axuon-ink);
+}
+
+/* The exact orange is 3.38:1 on white. Primary also colors small text. */
 html[data-theme="axuon"][data-mode="light"] {
-  --primary: #005f99;
-  --primary-foreground: #ffffff;
-  --primary-hover: #004e7d;
-  --primary-soft: rgb(0 95 153 / 0.12);
-  --primary-soft-2: rgb(0 95 153 / 0.2);
-  --ring: #005f99;
-  --chart-1: #005f99;
-  --sidebar-primary: #005f99;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-ring: #005f99;
+  --primary: #A52F17;
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #8B2814;
+  --background: var(--axuon-paper);
+  --foreground: var(--axuon-ink);
+  --card-foreground: var(--axuon-ink);
+  --popover-foreground: var(--axuon-ink);
+  --sidebar: var(--axuon-paper);
+  --sidebar-foreground: var(--axuon-ink);
 }
 
 html[data-theme="violet"] {

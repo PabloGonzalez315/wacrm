@@ -68,7 +68,7 @@ export interface ThemeMeta {
 }
 
 export const THEMES: ReadonlyArray<ThemeMeta> = [
-  { id: "axuon", name: "Axuon", tagline: "The Axuon brand accent.", swatch: "#01dafe" },
+  { id: "axuon", name: "Axuon", tagline: "The Axuon brand accent.", swatch: "#F05A36" },
   {
     id: "violet",
     name: "Violet",
