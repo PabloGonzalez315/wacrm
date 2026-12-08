@@ -14,6 +14,7 @@
  */
 
 export const THEME_IDS = [
+  "axuon",
   "violet",
   "emerald",
   "cobalt",
@@ -23,7 +24,7 @@ export const THEME_IDS = [
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = "violet";
+export const DEFAULT_THEME: ThemeId = "axuon";
 
 export const STORAGE_KEY = "wacrm.theme";
 
@@ -67,6 +68,7 @@ export interface ThemeMeta {
 }
 
 export const THEMES: ReadonlyArray<ThemeMeta> = [
+  { id: "axuon", name: "Axuon", tagline: "The Axuon brand accent.", swatch: "#01dafe" },
   {
     id: "violet",
     name: "Violet",

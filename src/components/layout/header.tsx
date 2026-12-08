@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AxuonLogo } from "@/components/layout/axuon-logo";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { LogOut, Menu, Settings as SettingsIcon, User } from "lucide-react";
@@ -68,6 +69,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
         >
           <Menu className="h-5 w-5" />
         </button>
+        <AxuonLogo compact className="lg:hidden" />
         <h1 className="truncate text-base font-semibold text-foreground sm:text-lg">
           {t(titleKey as string)}
         </h1>

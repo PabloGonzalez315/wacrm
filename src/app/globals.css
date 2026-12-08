@@ -76,7 +76,7 @@
  * --sidebar-ring) live in the ACCENT blocks. They set disjoint
  * variables, so cascade order between them doesn't matter.
  *
- * `:root` carries the dark-mode + violet defaults so a visitor
+ * `:root` carries the dark-mode + Axuon defaults so a visitor
  * renders correctly before JS runs; the boot script in
  * layout.tsx replays the saved mode + accent before first paint.
  *
@@ -160,6 +160,32 @@ html[data-mode="light"] {
 /* ---- ACCENT: primary color ---- */
 
 :root,
+html[data-theme="axuon"] {
+  --primary: #01dafe;
+  --primary-foreground: #001b2b;
+  --primary-hover: #42e4ff;
+  --primary-soft: rgb(1 218 254 / 0.12);
+  --primary-soft-2: rgb(1 218 254 / 0.2);
+  --ring: #01dafe;
+  --chart-1: #01dafe;
+  --sidebar-primary: #01dafe;
+  --sidebar-primary-foreground: #001b2b;
+  --sidebar-ring: #01dafe;
+}
+
+html[data-theme="axuon"][data-mode="light"] {
+  --primary: #005f99;
+  --primary-foreground: #ffffff;
+  --primary-hover: #004e7d;
+  --primary-soft: rgb(0 95 153 / 0.12);
+  --primary-soft-2: rgb(0 95 153 / 0.2);
+  --ring: #005f99;
+  --chart-1: #005f99;
+  --sidebar-primary: #005f99;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-ring: #005f99;
+}
+
 html[data-theme="violet"] {
   --primary: oklch(0.526 0.247 293);
   --primary-foreground: oklch(0.985 0 0);
